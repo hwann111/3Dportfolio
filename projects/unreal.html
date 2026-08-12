@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Unreal Engine Cinematic — Woo Seunghwan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<style>
+.detail{padding:150px 6vw 100px}
+.back{font-size:10px;letter-spacing:.2em;color:#888}
+.detail h1{font-size:clamp(55px,9vw,140px);line-height:.82;letter-spacing:-.08em;margin:60px 0 35px}
+.detail h1 span{color:transparent;-webkit-text-stroke:1px #f3f1ec}
+.lead{max-width:650px;color:#aaa;line-height:1.9}
+.detail-video{margin:60px 0 90px;background:#111;aspect-ratio:16/9;display:grid;place-items:center;border:1px solid #242424;position:relative;overflow:hidden}
+.detail-video iframe{position:absolute;top:0;left:0;width:100%;height:100%}
+
+/* 레벨 디자인 이미지 갤러리 스타일 (5장 맞춤형) */
+.level-design-section {
+  margin: 80px 0;
+}
+.level-design-section h2 {
+  font-size: 11px;
+  letter-spacing: .2em;
+  color: #777;
+  margin-bottom: 30px;
+}
+
+/* 첫 번째 이미지 (와이드 풀 뷰) */
+.level-card-hero {
+  background: #111;
+  border: 1px solid #242424;
+  overflow: hidden;
+  position: relative;
+  aspect-ratio: 21 / 9;
+  margin-bottom: 25px;
+}
+.level-card-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(100%) contrast(110%);
+  transition: filter 0.4s ease, transform 0.4s ease;
+}
+.level-card-hero:hover img {
+  filter: grayscale(0%) contrast(100%);
+  transform: scale(1.02);
+}
+
+/* 나머지 4개 이미지 (2x2 그리드) */
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 25px;
+}
+.level-card {
+  background: #111;
+  border: 1px solid #242424;
+  overflow: hidden;
+  position: relative;
+  aspect-ratio: 16 / 9;
+}
+.level-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(100%) contrast(110%);
+  transition: filter 0.4s ease, transform 0.4s ease;
+}
+.level-card:hover img {
+  filter: grayscale(0%) contrast(100%);
+  transform: scale(1.02);
+}
+
+.image-badge {
+  position: absolute;
+  left: 18px;
+  bottom: 18px;
+  font-family: Inter, "Noto Sans KR", sans-serif;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.75);
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(8px);
+  z-index: 2;
+}
+.image-index {
+  position: absolute;
+  left: 18px;
+  top: 16px;
+  font-size: 10px;
+  letter-spacing: .18em;
+  color: #aaa;
+  z-index: 2;
+}
+
+.detail-grid{display:grid;grid-template-columns:1fr 2fr;gap:10vw;padding:80px 0;border-top:1px solid #292929}
+.detail-grid h2{font-size:11px;letter-spacing:.2em;color:#777}
+.detail-grid p{color:#aaa;line-height:1.9}
+.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:35px}
+.fact label{display:block;color:#555;font-size:9px;letter-spacing:.15em;margin-bottom:8px}
+.fact strong{font-size:14px}
+.process{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.process div{aspect-ratio:1.3;background:#151515;border:1px solid #252525;padding:18px;display:flex;align-items:flex-end;color:#888;font-size:10px;letter-spacing:.1em}
+
+@media(max-width:800px){
+  .detail{padding:120px 7vw 70px}
+  .level-grid{grid-template-columns:1fr}
+  .detail-grid{grid-template-columns:1fr;gap:25px}
+  .facts{grid-template-columns:1fr}
+  .process{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header class="nav"><a class="brand" href="../index.html">W/S</a><nav><a href="../index.html#work">WORK</a><a href="../index.html#about">ABOUT</a><a href="../index.html#contact">CONTACT</a></nav></header>
+<main class="detail">
+<a class="back" href="../index.html#work">← BACK TO WORK</a>
+<h1>UNREAL ENGINE<br><span>CINEMATIC.</span></h1>
+<p class="lead">Real-time 3D cinematic project. Environment, lighting, camera composition and Sequencer-based cinematic direction are presented as the main focus.</p>
+
+<!-- Vimeo 비디오 영역 -->
+<div class="detail-video">
+  <iframe src="https://player.vimeo.com/video/1217209642?badge=0&amp;autopause=0&amp;player_id=0&amp;app_id=58479" 
+          frameborder="0" 
+          allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share" 
+          referrerpolicy="strict-origin-when-cross-origin" 
+          title="destroyedcity">
+  </iframe>
+</div>
+<script src="https://player.vimeo.com/api/player.js"></script>
+
+<!-- 레벨 디자인 이미지 5장 갤러리 영역 -->
+<div class="level-design-section">
+  <h2>LEVEL DESIGN & ENVIRONMENT</h2>
+  
+  <!-- 1번 이미지: 강조용 와이드 풀 컷 -->
+  <div class="level-card-hero">
+    <span class="image-index">01</span>
+    
+    <img src="../assets/unreal/1.png" alt="Level Design 01">
+  </div>
+
+  <!-- 2, 3, 4, 5번 이미지: 2x2 그리드 -->
+  <div class="level-grid">
+    <div class="level-card">
+      <span class="image-index">02</span>
+      
+      <img src="../assets/unreal/2.png" alt="Level Design 02">
+    </div>
+
+    <div class="level-card">
+      <span class="image-index">03</span>
+      
+      <img src="../assets/unreal/3.png" alt="Level Design 03">
+    </div>
+
+    <div class="level-card">
+      <span class="image-index">04</span>
+      
+      <img src="../assets/unreal/4.png" alt="Level Design 04">
+    </div>
+
+    <div class="level-card">
+      <span class="image-index">05</span>
+      
+      <img src="../assets/unreal/5.png" alt="Level Design 05">
+    </div>
+  </div>
+</div>
+
+<div class="detail-grid"><h2>PROJECT</h2><div><div class="facts">
+<div class="fact"><label>ENGINE</label><strong>Unreal Engine</strong></div>
+<div class="fact"><label>ROLE</label><strong>3D / Cinematic</strong></div>
+<div class="fact"><label>FOCUS</label><string>Environment / Lighting</strong></div>
+<div class="fact"><label>TOOLS</label><strong>Sequencer / Material / Camera</strong></div>
+</div></div></div>
+
+<div class="detail-grid"><h2>MY ROLE</h2><div><p>언리얼 엔진 환경 구축, 레벨 디자인, 라이팅 셋업, 시퀀서(Sequencer) 카메라 연출 및 후반 렌더링 과정을 진행했습니다.</p></div></div>
+
+</main>
+<footer><span>© 2026 WOO SEUNGHWAN</span><span>UNREAL ENGINE CINEMATIC</span></footer>
+</body>
+</html>
