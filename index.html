@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Woo Seunghwan — 3D / Interactive Media / Real-time Content Portfolio" />
+  <title>WOO SEUNGHWAN — 3D / Interactive Media</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="noise"></div>
+
+  <header class="nav">
+    <a class="brand" href="#top">W/S</a>
+    <nav>
+      <a href="#work">WORK</a>
+      <a href="#about">ABOUT</a>
+      <a href="#contact">CONTACT</a>
+    </nav>
+    <button class="menu" aria-label="메뉴">☰</button>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-media">
+        <video autoplay muted loop playsinline poster="assets/hero-poster.jpg">
+          <source src="assets/hero.mp4" type="video/mp4">
+        </video>
+        <div class="hero-vignette"></div>
+      </div>
+
+      <div class="hero-content">
+        <p class="eyebrow">3D / INTERACTIVE MEDIA / REAL-TIME CONTENT</p>
+        <h1>WOOSEUNGHWAN<br><span>PORTFOLIO</span></h1>
+        <p class="intro">Unreal Engine을 중심으로 3D 콘텐츠와 인터랙티브 미디어를 제작합니다.</p>
+        <a class="arrow-link" href="#work">SELECTED WORKS <span>↓</span></a>
+      </div>
+
+      <div class="hero-meta">
+        <span>01 — 03</span>
+        <span>2026 PORTFOLIO PREVIEW</span>
+      </div>
+    </section>
+
+    <section id="work" class="section work-section">
+      <div class="section-head">
+        <p class="eyebrow">SELECTED WORKS</p>
+        <h2>Selected<br>Projects<span>.</span></h2>
+      </div>
+
+      <!-- 1, 2, 3번만 남기고 가로로 시원하게 확장되는 구조 -->
+      <div class="project-grid" style="display: flex; flex-direction: column; gap: 40px;">
+        
+        <a class="project-card project-featured" href="projects/unreal.html" style="width: 100%;">
+          <div class="project-image unreal-thumb" style="background-image: url('assets/unreal_preview.jpg'); background-size: cover; background-position: center;">
+            <span class="project-index">01</span>
+            <span class="play">VIEW PROJECT ↗</span>
+          </div>
+          <div class="project-info">
+            <div>
+              <h3>Unreal Engine Cinematic</h3>
+              <p>Real-time 3D Environment & Cinematic Production</p>
+            </div>
+            <div class="tags"><span>UNREAL</span><span>LIGHTING</span><span>SEQUENCER</span></div>
+          </div>
+        </a>
+
+        <a class="project-card" href="projects/unity.html" style="width: 100%;">
+          <div class="project-image unity-thumb" style="background-image: url('assets/unity_preview.jpg'); background-size: cover; background-position: center;">
+            <span class="project-index">02</span>
+            <span class="thumb-text">UNITY<br>INTERACTIVE</span>
+          </div>
+          <div class="project-info">
+            <div>
+              <h3>Unity Interactive Content</h3>
+              <p>3D Scene & Object Interaction</p>
+            </div>
+            <div class="tags"><span>UNITY</span><span>C#</span><span>3D</span></div>
+          </div>
+        </a>
+
+        <a class="project-card" href="projects/modeling.html" style="width: 100%;">
+          <div class="project-image opencv-thumb" style="background-image: url('assets/modeling_preview.jpg'); background-size: cover; background-position: center;">
+            <span class="project-index">03</span>
+            <span class="thumb-text">Modeling</span>
+          </div>
+          <div class="project-info">
+            <div>
+              <h3>Modeling</h3>
+              <p>modeling assets, and real-time character animation</p>
+            </div>
+            <div class="tags"><span>3ds Max</span><span>Blender</span></div>
+          </div>
+        </a>
+
+      </div>
+    </section>
+
+    <section id="about" class="section about-section">
+      <div class="section-head">
+        <p class="eyebrow">ABOUT</p>
+        <h2>Making<br>Things Move<span>.</span></h2>
+      </div>
+
+      <div class="about-grid">
+        <div class="about-copy">
+          <p class="large-copy">
+            3D 그래픽과 실시간 엔진을 기반으로<br>
+            <strong>보이는 것과 상호작용하는 경험</strong>을 만듭니다.
+          </p>
+          <p>
+            Unreal Engine과 Unity를 활용한 3D 콘텐츠 제작을 중심으로, 3ds MAX,
+            Blender, Premiere Pro, After Effects등의 도구를 프로젝트 목적에 맞게 사용합니다.
+          </p>
+        </div>
+
+        <div class="skills">
+          <div class="skill-row"><span>UNREAL ENGINE</span><span>3D / CINEMATIC</span></div>
+          <div class="skill-row"><span>UNITY</span><span>INTERACTION</span></div>
+          <div class="skill-row"><span>BLENDER</span><span>3D / ANIMATION</span></div>
+          <div class="skill-row"><span>3DS MAX</span><span>3D</span></div>
+          <div class="skill-row"><span>PREMIERE PRO, AFTER EFFECTS</span><span>VIDEO</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="statement">
+      <p>REAL-TIME GRAPHICS</p>
+      <p>INTERACTIVE MEDIA</p>
+      <p>3D CONTENT</p>
+    </section>
+
+    <section id="contact" class="section contact-section">
+      <div>
+        <p class="eyebrow">CONTACT</p>
+        <h2>Let's make<br>something<span>.</span></h2>
+      </div>
+      <div class="contact-links">
+        <a href="mailto:your@email.com">your@email.com ↗</a>
+        <a href="https://github.com/" target="_blank" rel="noreferrer">GITHUB ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© 2026 WOO SEUNGHWAN</span>
+    <span>BUILT WITH HTML / CSS / JS</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
