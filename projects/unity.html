@@ -1,1 +1,101 @@
-<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Unity Interactive — Woo Seunghwan</title><link rel="stylesheet" href="../style.css"></head><body><header class="nav"><a class="brand" href="../index.html">W/S</a><nav><a href="../index.html#work">WORK</a><a href="../index.html#about">ABOUT</a></nav></header><main class="detail" style="padding:150px 6vw"><a class="back" href="../index.html#work">← BACK TO WORK</a><h1>UNITY<br><span>INTERACTIVE.</span></h1><p class="lead">과거에 제작한 Unity 기반 3D 인터랙션 프로젝트입니다. 오래된 작업이라도 본인이 구현한 기능과 역할을 명확하게 보여주는 것을 목표로 합니다.</p><div class="detail-video"><div class="video-placeholder">ADD UNITY DEMO VIDEO / GIF HERE</div></div><div class="detail-grid"><h2>TECH</h2><div class="facts"><div class="fact"><label>ENGINE</label><strong>Unity</strong></div><div class="fact"><label>LANGUAGE</label><strong>C#</strong></div><div class="fact"><label>FOCUS</label><strong>3D Interaction</strong></div><div class="fact"><label>ROLE</label><strong>Unity Development</strong></div></div></div></main><footer><span>© 2026 WOO SEUNGHWAN</span><span>UNITY INTERACTIVE</span></footer></body></html>
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unity Interactive — Woo Seunghwan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css">
+    <style>
+    .detail{padding:150px 6vw 100px}
+    .back{font-size:10px;letter-spacing:.2em;color:#888}
+    .detail h1{font-size:clamp(55px,9vw,140px);line-height:.82;letter-spacing:-.08em;margin:60px 0 35px}
+    .detail h1 span{color:transparent;-webkit-text-stroke:1px #f3f1ec}
+    .lead{max-width:650px;color:#aaa;line-height:1.9}
+    
+    .detail-video{margin:60px 0 90px;background:#111;aspect-ratio:16/9;display:grid;place-items:center;border:1px solid #242424;position:relative;overflow:hidden}
+    .detail-video video{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;}
+    .video-placeholder{color:#555;font-size:11px;letter-spacing:.15em;font-family:Inter, "Noto Sans KR", sans-serif;width:100%;height:100%;display:grid;place-items:center;}
+
+    .detail-grid{display:grid;grid-template-columns:1fr 2fr;gap:10vw;padding:80px 0;border-top:1px solid #292929}
+    .detail-grid h2{font-size:11px;letter-spacing:.2em;color:#777}
+    .detail-grid p{color:#aaa;line-height:1.9}
+    
+    .facts{display:grid;grid-template-columns:repeat(2,1fr);gap:35px}
+    .fact label{display:block;color:#555;font-size:9px;letter-spacing:.15em;margin-bottom:8px}
+    .fact strong{font-size:14px}
+
+    @media(max-width:800px){
+        .detail{padding:120px 7vw 70px}
+        .detail-grid{grid-template-columns:1fr;gap:25px}
+        .facts{grid-template-columns:1fr}
+    }
+    </style>
+</head>
+<body>
+    <header class="nav">
+        <a class="brand" href="../index.html">W/S</a>
+        <nav>
+            <a href="../index.html#work">WORK</a>
+            <a href="../index.html#about">ABOUT</a>
+            <a href="../index.html#contact">CONTACT</a>
+        </nav>
+    </header>
+    
+    <main class="detail">
+        <a class="back" href="../index.html#work">← BACK TO WORK</a>
+        
+        <h1>UNITY<br><span>INTERACTIVE.</span></h1>
+        
+        <p class="lead">Unity 기반 3D 인터랙션 프로젝트입니다. </p>
+        
+        <!-- 첫 번째 영상 -->
+        <div class="detail-video">
+            <div class="video-placeholder">
+                <video autoplay muted loop playsinline>
+                    <source src="../assets/unity/unity_project.mp4" type="video/mp4">
+                    브라우저가 동영상 재생을 지원하지 않습니다.
+                </video>
+            </div>
+        </div>
+
+        <!-- 두 번째 영상 (추가됨) -->
+        <div class="detail-video">
+            <div class="video-placeholder">
+                <video autoplay muted loop playsinline>
+                    <source src="../assets/unity/unity_project2.mp4" type="video/mp4">
+                    브라우저가 동영상 재생을 지원하지 않습니다.
+                </video>
+            </div>
+        </div>
+        
+        <div class="detail-grid">
+            <h2>TECH</h2>
+            <div>
+                <div class="facts">
+                    <div class="fact">
+                        <label>ENGINE</label>
+                        <strong>Unity</strong>
+                    </div>
+                    <div class="fact">
+                        <label>LANGUAGE</label>
+                        <strong>C#</strong>
+                    </div>
+                    <div class="fact">
+                        <label>FOCUS</label>
+                        <strong>3D Interaction</strong>
+                    </div>
+                    <div class="fact">
+                        <label>ROLE</label>
+                        <strong>Unity Development</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+  
+    </main>
+</body>
+</html>
