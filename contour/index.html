@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="윤곽 — 사진 페이스라인·턱선·볼 윤곽을 섬세하게 조절하는 브라우저 도구" />
+  <title>윤곽 — Contour Studio</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="glow glow-a" aria-hidden="true"></div>
+  <div class="glow glow-b" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand-lockup">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>
+        <p class="brand-name">윤곽</p>
+        <p class="brand-sub">Contour Studio</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="ghost-btn" id="btnCompare" disabled>비교</button>
+      <button type="button" class="ghost-btn" id="btnReset" disabled>초기화</button>
+      <button type="button" class="solid-btn" id="btnDownload" disabled>저장</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="viewport" id="viewport">
+      <div class="empty-state" id="emptyState">
+        <p class="empty-brand">윤곽</p>
+        <h1>페이스라인을<br />원하는 만큼만</h1>
+        <p class="empty-copy">사진을 올리면 턱선·볼·얼굴 폭을 실시간으로 다듬을 수 있습니다.</p>
+        <div class="cta-row">
+          <label class="solid-btn file-label" for="fileInput">사진 불러오기</label>
+          <button type="button" class="ghost-btn" id="btnSample">샘플로 시작</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrap hidden" id="canvasWrap">
+        <canvas id="viewCanvas"></canvas>
+        <div class="hint-pill" id="hintPill">가이드를 드래그해 얼굴 영역을 맞추세요</div>
+      </div>
+    </section>
+
+    <aside class="panel" id="panel" aria-label="윤곽 조절">
+      <div class="panel-head">
+        <h2>윤곽 조절</h2>
+        <p>값이 커질수록 해당 부위가 더 날렵해집니다.</p>
+      </div>
+
+      <div class="control-block">
+        <div class="control-row">
+          <label for="faceWidth">얼굴 폭</label>
+          <span class="value" data-for="faceWidth">0</span>
+        </div>
+        <input type="range" id="faceWidth" min="0" max="100" value="0" disabled />
+      </div>
+
+      <div class="control-block">
+        <div class="control-row">
+          <label for="jaw">턱선 (V라인)</label>
+          <span class="value" data-for="jaw">0</span>
+        </div>
+        <input type="range" id="jaw" min="0" max="100" value="0" disabled />
+      </div>
+
+      <div class="control-block">
+        <div class="control-row">
+          <label for="cheek">볼</label>
+          <span class="value" data-for="cheek">0</span>
+        </div>
+        <input type="range" id="cheek" min="0" max="100" value="0" disabled />
+      </div>
+
+      <div class="control-block">
+        <div class="control-row">
+          <label for="chin">턱끝</label>
+          <span class="value" data-for="chin">0</span>
+        </div>
+        <input type="range" id="chin" min="0" max="100" value="0" disabled />
+      </div>
+
+      <div class="control-block">
+        <div class="control-row">
+          <label for="forehead">이마</label>
+          <span class="value" data-for="forehead">0</span>
+        </div>
+        <input type="range" id="forehead" min="0" max="100" value="0" disabled />
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="mode-block">
+        <p class="mode-label">브러시</p>
+        <div class="mode-tabs" role="tablist">
+          <button type="button" class="mode-tab active" data-mode="guide" role="tab">가이드</button>
+          <button type="button" class="mode-tab" data-mode="push" role="tab">밀기</button>
+          <button type="button" class="mode-tab" data-mode="pinch" role="tab">모으기</button>
+        </div>
+        <div class="control-block brush-controls">
+          <div class="control-row">
+            <label for="brushSize">크기</label>
+            <span class="value" data-for="brushSize">48</span>
+          </div>
+          <input type="range" id="brushSize" min="16" max="140" value="48" disabled />
+        </div>
+        <div class="control-block brush-controls">
+          <div class="control-row">
+            <label for="brushStrength">강도</label>
+            <span class="value" data-for="brushStrength">35</span>
+          </div>
+          <input type="range" id="brushStrength" min="5" max="80" value="35" disabled />
+        </div>
+      </div>
+
+      <div class="panel-foot">
+        <label class="ghost-btn file-label wide" for="fileInput">다른 사진</label>
+        <input id="fileInput" type="file" accept="image/*" hidden />
+      </div>
+    </aside>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
