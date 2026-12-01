@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="윤곽 — 옷 입은 사진에 볼륨을 넣고 실루엣을 조절하는 브라우저 도구" />
+  <title>윤곽 — 옷 속 볼륨 조절</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="glow glow-a" aria-hidden="true"></div>
+  <div class="glow glow-b" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand-lockup">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>
+        <p class="brand-name">윤곽</p>
+        <p class="brand-sub">Under-cloth Volume</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="ghost-btn" id="btnCompare" disabled>비교</button>
+      <button type="button" class="ghost-btn" id="btnReset" disabled>초기화</button>
+      <button type="button" class="solid-btn" id="btnDownload" disabled>저장</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <section class="viewport" id="viewport">
+      <div class="empty-state" id="emptyState">
+        <p class="empty-brand">윤곽</p>
+        <h1>옷 속에<br />볼륨을 더하다</h1>
+        <p class="empty-copy">사진을 올리면 옷 아래 실루엣에 볼륨을 넣고, 부위별로 세밀하게 조절할 수 있습니다.</p>
+        <div class="cta-row">
+          <label class="solid-btn file-label" for="fileInput">사진 불러오기</label>
+          <button type="button" class="ghost-btn" id="btnSample">샘플로 시작</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrap hidden" id="canvasWrap">
+        <canvas id="viewCanvas"></canvas>
+        <div class="hint-pill" id="hintPill">몸 가이드를 드래그해 옷 영역에 맞추세요</div>
+      </div>
+    </section>
+
+    <aside class="panel" id="panel" aria-label="볼륨 조절">
+      <div class="panel-head">
+        <h2>볼륨 조절</h2>
+        <p>값이 커질수록 해당 부위의 옷 속 볼륨이 살아납니다.</p>
+      </div>
+
+      <div class="control-block">
+        <div class="control-row">
+          <label for="bust">가슴 볼륨</label>
+          <span class="value" data-for="bust">0</span>
+        </div>
+        <input type="range" id="bust" min="0" max="100" value="0" disabled />
+      </div>
+
+      <div class="control-block">
+        <div class="control-row">
+          <label for="waist">허리 들어가기</label>
+          <span class="value" data-for="waist">0</span>
+        </div>
+        <input type="range" id="waist" min="0" max="100" value="0" disabled />
+      </div>
+
+      <div class="control-block">
+        <div class="control-row">
+          <label for="hip">힙 볼륨</label>
+          <span class="value" data-for="hip">0</span>
+        </div>
+        <input type="range" id="hip" min="0" max="100" value="0" disabled />
+      </div>
+
+      <div class="control-block">
+        <div class="control-row">
+          <label for="thigh">허벅지 볼륨</label>
+          <span class="value" data-for="thigh">0</span>
+        </div>
+        <input type="range" id="thigh" min="0" max="100" value="0" disabled />
+      </div>
+
+      <div class="control-block">
+        <div class="control-row">
+          <label for="overall">전체 실루엣</label>
+          <span class="value" data-for="overall">0</span>
+        </div>
+        <input type="range" id="overall" min="0" max="100" value="0" disabled />
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="mode-block">
+        <p class="mode-label">브러시</p>
+        <div class="mode-tabs" role="tablist">
+          <button type="button" class="mode-tab active" data-mode="guide" role="tab">가이드</button>
+          <button type="button" class="mode-tab" data-mode="inflate" role="tab">부풀리기</button>
+          <button type="button" class="mode-tab" data-mode="push" role="tab">밀기</button>
+        </div>
+        <div class="control-block brush-controls">
+          <div class="control-row">
+            <label for="brushSize">크기</label>
+            <span class="value" data-for="brushSize">56</span>
+          </div>
+          <input type="range" id="brushSize" min="20" max="160" value="56" disabled />
+        </div>
+        <div class="control-block brush-controls">
+          <div class="control-row">
+            <label for="brushStrength">강도</label>
+            <span class="value" data-for="brushStrength">40</span>
+          </div>
+          <input type="range" id="brushStrength" min="5" max="90" value="40" disabled />
+        </div>
+      </div>
+
+      <div class="panel-foot">
+        <label class="ghost-btn file-label wide" for="fileInput">다른 사진</label>
+        <input id="fileInput" type="file" accept="image/*" hidden />
+      </div>
+    </aside>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
