@@ -1,7 +1,7 @@
 import {
   createMesh,
   resetMesh,
-  applyContour,
+  applyVolume,
   brushWarp,
   renderWarpFast,
 } from "./warp.js";
@@ -18,11 +18,11 @@ const els = {
   btnDownload: document.getElementById("btnDownload"),
   btnCompare: document.getElementById("btnCompare"),
   hintPill: document.getElementById("hintPill"),
-  faceWidth: document.getElementById("faceWidth"),
-  jaw: document.getElementById("jaw"),
-  cheek: document.getElementById("cheek"),
-  chin: document.getElementById("chin"),
-  forehead: document.getElementById("forehead"),
+  bust: document.getElementById("bust"),
+  waist: document.getElementById("waist"),
+  hip: document.getElementById("hip"),
+  thigh: document.getElementById("thigh"),
+  overall: document.getElementById("overall"),
   brushSize: document.getElementById("brushSize"),
   brushStrength: document.getElementById("brushStrength"),
 };
@@ -36,7 +36,7 @@ const state = {
   sourceData: null,
   mesh: null,
   brushBase: null,
-  guide: { cx: 0, cy: 0, rx: 0, ry: 0 },
+  guide: { cx: 0, cy: 0, hw: 0, hh: 0 },
   draggingGuide: null,
   brushing: false,
   lastBrush: null,
@@ -49,38 +49,28 @@ const viewCtx = els.viewCanvas.getContext("2d", { willReadFrequently: true });
 const offscreen = document.createElement("canvas");
 const offCtx = offscreen.getContext("2d", { willReadFrequently: true });
 
+const SLIDER_IDS = ["bust", "waist", "hip", "thigh", "overall", "brushSize", "brushStrength"];
+
 function setControlsEnabled(on) {
-  [
-    els.faceWidth,
-    els.jaw,
-    els.cheek,
-    els.chin,
-    els.forehead,
-    els.brushSize,
-    els.brushStrength,
-    els.btnReset,
-    els.btnDownload,
-    els.btnCompare,
-  ].forEach((el) => {
+  [...SLIDER_IDS.map((id) => els[id]), els.btnReset, els.btnDownload, els.btnCompare].forEach((el) => {
     el.disabled = !on;
   });
 }
 
 function syncValueLabels() {
   document.querySelectorAll(".value[data-for]").forEach((node) => {
-    const id = node.getAttribute("data-for");
-    const input = document.getElementById(id);
+    const input = document.getElementById(node.getAttribute("data-for"));
     if (input) node.textContent = input.value;
   });
 }
 
 function paramsFromSliders() {
   return {
-    faceWidth: Number(els.faceWidth.value),
-    jaw: Number(els.jaw.value),
-    cheek: Number(els.cheek.value),
-    chin: Number(els.chin.value),
-    forehead: Number(els.forehead.value),
+    bust: Number(els.bust.value),
+    waist: Number(els.waist.value),
+    hip: Number(els.hip.value),
+    thigh: Number(els.thigh.value),
+    overall: Number(els.overall.value),
   };
 }
 
@@ -112,9 +102,9 @@ function fitImage(img) {
 function defaultGuide(width, height) {
   return {
     cx: width * 0.5,
-    cy: height * 0.46,
-    rx: width * 0.22,
-    ry: height * 0.3,
+    cy: height * 0.52,
+    hw: width * 0.18,
+    hh: height * 0.28,
   };
 }
 
@@ -129,11 +119,11 @@ function loadFromImage(img) {
   els.viewCanvas.width = fitted.width;
   els.viewCanvas.height = fitted.height;
 
-  els.faceWidth.value = 0;
-  els.jaw.value = 0;
-  els.cheek.value = 0;
-  els.chin.value = 0;
-  els.forehead.value = 0;
+  els.bust.value = 0;
+  els.waist.value = 0;
+  els.hip.value = 0;
+  els.thigh.value = 0;
+  els.overall.value = 0;
   syncValueLabels();
 
   state.ready = true;
@@ -157,107 +147,105 @@ function readFile(file) {
   img.src = url;
 }
 
-/** Procedural sample portrait so the tool works without a photo */
+/** Clothed figure sample so volume under clothing is visible */
 function createSamplePortrait() {
-  const w = 720;
-  const h = 900;
+  const w = 640;
+  const h = 960;
   const c = document.createElement("canvas");
   c.width = w;
   c.height = h;
   const ctx = c.getContext("2d");
 
   const bg = ctx.createLinearGradient(0, 0, w, h);
-  bg.addColorStop(0, "#2a3530");
-  bg.addColorStop(0.55, "#1a221e");
-  bg.addColorStop(1, "#0f1412");
+  bg.addColorStop(0, "#24302a");
+  bg.addColorStop(0.5, "#161c19");
+  bg.addColorStop(1, "#0d1210");
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
 
-  // soft vignette light
-  const light = ctx.createRadialGradient(w * 0.55, h * 0.28, 40, w * 0.5, h * 0.4, 420);
-  light.addColorStop(0, "rgba(210, 190, 160, 0.35)");
-  light.addColorStop(1, "rgba(0,0,0,0)");
-  ctx.fillStyle = light;
+  const glow = ctx.createRadialGradient(w * 0.5, h * 0.35, 20, w * 0.5, h * 0.45, 380);
+  glow.addColorStop(0, "rgba(180, 200, 170, 0.2)");
+  glow.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = glow;
   ctx.fillRect(0, 0, w, h);
 
   const cx = w * 0.5;
-  const cy = h * 0.46;
+  const skin = "#d7b394";
+  const dress = "#5f7d6a";
+  const dressDark = "#3f5648";
 
-  // neck
-  ctx.fillStyle = "#c4a07e";
+  // Legs / shoes
+  ctx.fillStyle = "#2a2420";
+  ctx.fillRect(cx - 48, h * 0.78, 36, h * 0.18);
+  ctx.fillRect(cx + 12, h * 0.78, 36, h * 0.18);
+
+  // Dress body — intentionally flat silhouette so volume adds read clearly
+  ctx.fillStyle = dress;
   ctx.beginPath();
-  ctx.moveTo(cx - 70, cy + 180);
-  ctx.quadraticCurveTo(cx, cy + 320, cx + 70, cy + 180);
-  ctx.lineTo(cx + 110, h);
-  ctx.lineTo(cx - 110, h);
+  ctx.moveTo(cx - 70, h * 0.28);
+  ctx.quadraticCurveTo(cx - 95, h * 0.42, cx - 78, h * 0.52);
+  ctx.quadraticCurveTo(cx - 100, h * 0.62, cx - 88, h * 0.78);
+  ctx.lineTo(cx + 88, h * 0.78);
+  ctx.quadraticCurveTo(cx + 100, h * 0.62, cx + 78, h * 0.52);
+  ctx.quadraticCurveTo(cx + 95, h * 0.42, cx + 70, h * 0.28);
   ctx.closePath();
   ctx.fill();
 
-  // face
-  const faceGrad = ctx.createLinearGradient(cx - 140, cy - 180, cx + 140, cy + 220);
-  faceGrad.addColorStop(0, "#e6c4a4");
-  faceGrad.addColorStop(0.5, "#d7ae8a");
-  faceGrad.addColorStop(1, "#c4926d");
-  ctx.fillStyle = faceGrad;
+  // Neckline shadow
+  ctx.fillStyle = dressDark;
   ctx.beginPath();
-  ctx.ellipse(cx, cy, 145, 195, 0, 0, Math.PI * 2);
+  ctx.moveTo(cx - 55, h * 0.3);
+  ctx.quadraticCurveTo(cx, h * 0.36, cx + 55, h * 0.3);
+  ctx.lineTo(cx + 70, h * 0.28);
+  ctx.lineTo(cx - 70, h * 0.28);
+  ctx.closePath();
   ctx.fill();
 
-  // hair
-  ctx.fillStyle = "#1c1814";
-  ctx.beginPath();
-  ctx.ellipse(cx, cy - 40, 160, 200, 0, Math.PI * 1.05, Math.PI * 1.95);
-  ctx.quadraticCurveTo(cx + 150, cy - 210, cx, cy - 230);
-  ctx.quadraticCurveTo(cx - 150, cy - 210, cx - 150, cy - 40);
-  ctx.fill();
-
-  // eyes
-  ctx.fillStyle = "#2b241c";
-  ctx.beginPath();
-  ctx.ellipse(cx - 48, cy - 20, 14, 8, -0.1, 0, Math.PI * 2);
-  ctx.ellipse(cx + 48, cy - 20, 14, 8, 0.1, 0, Math.PI * 2);
-  ctx.fill();
-
-  // brows
-  ctx.strokeStyle = "#2a2218";
-  ctx.lineWidth = 5;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(cx - 70, cy - 48);
-  ctx.quadraticCurveTo(cx - 48, cy - 58, cx - 24, cy - 48);
-  ctx.moveTo(cx + 24, cy - 48);
-  ctx.quadraticCurveTo(cx + 48, cy - 58, cx + 70, cy - 48);
-  ctx.stroke();
-
-  // nose
-  ctx.strokeStyle = "rgba(120, 80, 50, 0.45)";
+  // Soft fabric folds
+  ctx.strokeStyle = "rgba(20, 30, 24, 0.25)";
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.moveTo(cx, cy - 8);
-  ctx.quadraticCurveTo(cx + 10, cy + 30, cx - 2, cy + 42);
+  ctx.moveTo(cx - 20, h * 0.34);
+  ctx.quadraticCurveTo(cx - 35, h * 0.5, cx - 18, h * 0.7);
+  ctx.moveTo(cx + 22, h * 0.35);
+  ctx.quadraticCurveTo(cx + 38, h * 0.52, cx + 20, h * 0.72);
   ctx.stroke();
 
-  // lips
-  ctx.fillStyle = "#b56a68";
+  // Arms
+  ctx.fillStyle = skin;
   ctx.beginPath();
-  ctx.ellipse(cx, cy + 88, 28, 10, 0, 0, Math.PI * 2);
+  ctx.ellipse(cx - 92, h * 0.48, 18, 70, 0.15, 0, Math.PI * 2);
+  ctx.ellipse(cx + 92, h * 0.48, 18, 70, -0.15, 0, Math.PI * 2);
   ctx.fill();
 
-  // jaw shadow to show contour effect
-  ctx.fillStyle = "rgba(90, 55, 35, 0.18)";
+  // Neck + head
+  ctx.fillStyle = skin;
+  ctx.fillRect(cx - 18, h * 0.2, 36, 55);
   ctx.beginPath();
-  ctx.ellipse(cx - 95, cy + 70, 28, 55, 0.2, 0, Math.PI * 2);
-  ctx.ellipse(cx + 95, cy + 70, 28, 55, -0.2, 0, Math.PI * 2);
+  ctx.ellipse(cx, h * 0.16, 48, 58, 0, 0, Math.PI * 2);
   ctx.fill();
+
+  // Hair
+  ctx.fillStyle = "#1b1714";
+  ctx.beginPath();
+  ctx.ellipse(cx, h * 0.13, 54, 58, 0, Math.PI * 1.05, Math.PI * 1.95);
+  ctx.fill();
+
+  // Belt line hint
+  ctx.strokeStyle = "rgba(250, 240, 220, 0.2)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cx - 72, h * 0.52);
+  ctx.quadraticCurveTo(cx, h * 0.54, cx + 72, h * 0.52);
+  ctx.stroke();
 
   return c;
 }
 
 function rebuildFromSlidersAndBrush() {
   if (!state.mesh) return;
-  applyContour(state.mesh, state.guide, paramsFromSliders());
+  applyVolume(state.mesh, state.guide, paramsFromSliders());
   if (state.brushBase) {
-    // Re-apply brush displacements stored as deltas
     for (let i = 0; i < state.mesh.points.length; i += 1) {
       const p = state.mesh.points[i];
       const b = state.brushBase[i];
@@ -296,7 +284,6 @@ function draw() {
 
   if (state.comparing) {
     viewCtx.putImageData(state.sourceData, 0, 0);
-    drawGuideOverlay(false);
     return;
   }
 
@@ -307,19 +294,29 @@ function draw() {
 
 function drawGuideOverlay(show) {
   if (!show) return;
-  const { cx, cy, rx, ry } = state.guide;
+  const { cx, cy, hw, hh } = state.guide;
   viewCtx.save();
   viewCtx.strokeStyle = "rgba(127, 212, 162, 0.85)";
   viewCtx.lineWidth = Math.max(2, state.width * 0.003);
   viewCtx.setLineDash([8, 6]);
-  viewCtx.beginPath();
-  viewCtx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  // Torso rounded rect
+  const x = cx - hw;
+  const y = cy - hh;
+  const r = Math.min(hw, hh) * 0.35;
+  roundRect(viewCtx, x, y, hw * 2, hh * 2, r);
   viewCtx.stroke();
 
+  // Zone labels
   viewCtx.setLineDash([]);
+  viewCtx.fillStyle = "rgba(127, 212, 162, 0.75)";
+  viewCtx.font = `${Math.max(11, state.width * 0.022)}px "Noto Sans KR", sans-serif`;
+  viewCtx.textAlign = "center";
+  viewCtx.fillText("가슴", cx, cy - hh * 0.55);
+  viewCtx.fillText("허리", cx, cy + hh * 0.05);
+  viewCtx.fillText("힙", cx, cy + hh * 0.62);
+
   viewCtx.fillStyle = "rgba(127, 212, 162, 0.95)";
-  const handles = guideHandles();
-  for (const h of handles) {
+  for (const h of guideHandles()) {
     viewCtx.beginPath();
     viewCtx.arc(h.x, h.y, Math.max(5, state.width * 0.008), 0, Math.PI * 2);
     viewCtx.fill();
@@ -327,14 +324,24 @@ function drawGuideOverlay(show) {
   viewCtx.restore();
 }
 
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
 function guideHandles() {
-  const { cx, cy, rx, ry } = state.guide;
+  const { cx, cy, hw, hh } = state.guide;
   return [
     { id: "move", x: cx, y: cy },
-    { id: "right", x: cx + rx, y: cy },
-    { id: "left", x: cx - rx, y: cy },
-    { id: "top", x: cx, y: cy - ry },
-    { id: "bottom", x: cx, y: cy + ry },
+    { id: "right", x: cx + hw, y: cy },
+    { id: "left", x: cx - hw, y: cy },
+    { id: "top", x: cx, y: cy - hh },
+    { id: "bottom", x: cx, y: cy + hh },
   ];
 }
 
@@ -355,11 +362,8 @@ function hitHandle(pt) {
   for (const h of guideHandles()) {
     if (Math.hypot(pt.x - h.x, pt.y - h.y) <= threshold) return h.id;
   }
-  // inside ellipse => move
-  const { cx, cy, rx, ry } = state.guide;
-  const nx = (pt.x - cx) / rx;
-  const ny = (pt.y - cy) / ry;
-  if (nx * nx + ny * ny <= 1) return "move";
+  const { cx, cy, hw, hh } = state.guide;
+  if (Math.abs(pt.x - cx) <= hw && Math.abs(pt.y - cy) <= hh) return "move";
   return null;
 }
 
@@ -377,7 +381,6 @@ function onPointerDown(evt) {
 
   state.brushing = true;
   state.lastBrush = pt;
-  // snapshot positions before stroke segment
   rebuildFromSlidersAndBrush();
 }
 
@@ -391,21 +394,20 @@ function onPointerMove(evt) {
     const dx = pt.x - start.x;
     const dy = pt.y - start.y;
     if (id === "move") {
-      state.guide.cx = clamp(guide.cx + dx, state.guide.rx, state.width - state.guide.rx);
-      state.guide.cy = clamp(guide.cy + dy, state.guide.ry, state.height - state.guide.ry);
+      state.guide.cx = clamp(guide.cx + dx, state.guide.hw, state.width - state.guide.hw);
+      state.guide.cy = clamp(guide.cy + dy, state.guide.hh, state.height - state.guide.hh);
     } else if (id === "right" || id === "left") {
-      const next = Math.abs((id === "right" ? guide.cx + guide.rx + dx : guide.cx - guide.rx + dx) - state.guide.cx);
-      state.guide.rx = clamp(next, state.width * 0.08, state.width * 0.48);
+      const edge = id === "right" ? guide.cx + guide.hw + dx : guide.cx - guide.hw + dx;
+      state.guide.hw = clamp(Math.abs(edge - state.guide.cx), state.width * 0.06, state.width * 0.4);
     } else if (id === "top" || id === "bottom") {
-      const next = Math.abs((id === "bottom" ? guide.cy + guide.ry + dy : guide.cy - guide.ry + dy) - state.guide.cy);
-      state.guide.ry = clamp(next, state.height * 0.1, state.height * 0.48);
+      const edge = id === "bottom" ? guide.cy + guide.hh + dy : guide.cy - guide.hh + dy;
+      state.guide.hh = clamp(Math.abs(edge - state.guide.cy), state.height * 0.08, state.height * 0.45);
     }
-    state.dirty = true;
     requestRender();
     return;
   }
 
-  if (state.brushing && state.lastBrush && (state.mode === "push" || state.mode === "pinch")) {
+  if (state.brushing && state.lastBrush && (state.mode === "inflate" || state.mode === "push")) {
     evt.preventDefault();
     const before = state.mesh.points.map((p) => ({ x: p.x, y: p.y }));
     brushWarp(
@@ -414,15 +416,13 @@ function onPointerMove(evt) {
       state.lastBrush.y,
       pt.x,
       pt.y,
-          Number(els.brushSize.value),
-          Math.min(100, Number(els.brushStrength.value) * 1.45),
-          state.mode
-        );
+      Number(els.brushSize.value),
+      Math.min(100, Number(els.brushStrength.value) * 1.35),
+      state.mode
+    );
     captureBrushDelta(before);
-    // After capturing delta into brushBase, rebuild from sliders+brush for consistency
     rebuildFromSlidersAndBrush();
     state.lastBrush = pt;
-    state.dirty = true;
     requestRender();
   }
 }
@@ -439,23 +439,21 @@ function clamp(v, min, max) {
 
 function resetAll() {
   if (!state.ready) return;
-  els.faceWidth.value = 0;
-  els.jaw.value = 0;
-  els.cheek.value = 0;
-  els.chin.value = 0;
-  els.forehead.value = 0;
+  els.bust.value = 0;
+  els.waist.value = 0;
+  els.hip.value = 0;
+  els.thigh.value = 0;
+  els.overall.value = 0;
   syncValueLabels();
   state.brushBase = null;
   state.guide = defaultGuide(state.width, state.height);
   state.comparing = false;
   resetMesh(state.mesh);
-  state.dirty = true;
   requestRender();
 }
 
 function downloadResult() {
   if (!state.ready) return;
-  // export without overlay
   const exportCanvas = document.createElement("canvas");
   exportCanvas.width = state.width;
   exportCanvas.height = state.height;
@@ -463,12 +461,11 @@ function downloadResult() {
   rebuildFromSlidersAndBrush();
   renderWarpFast(state.sourceData, state.mesh, exportCtx);
   const a = document.createElement("a");
-  a.download = `yungwak-contour-${Date.now()}.png`;
+  a.download = `yungwak-volume-${Date.now()}.png`;
   a.href = exportCanvas.toDataURL("image/png");
   a.click();
 }
 
-// Events
 els.fileInput.addEventListener("change", (e) => {
   const file = e.target.files && e.target.files[0];
   readFile(file);
@@ -477,12 +474,10 @@ els.fileInput.addEventListener("change", (e) => {
 
 els.btnSample.addEventListener("click", () => {
   loadFromImage(createSamplePortrait());
-  // demo values so effect is obvious
-  els.faceWidth.value = 35;
-  els.jaw.value = 48;
-  els.cheek.value = 22;
+  els.bust.value = 42;
+  els.waist.value = 28;
+  els.hip.value = 36;
   syncValueLabels();
-  state.dirty = true;
   requestRender();
 });
 
@@ -491,25 +486,21 @@ els.btnDownload.addEventListener("click", downloadResult);
 
 els.btnCompare.addEventListener("pointerdown", () => {
   state.comparing = true;
-  state.dirty = true;
   requestRender();
 });
 els.btnCompare.addEventListener("pointerup", () => {
   state.comparing = false;
-  state.dirty = true;
   requestRender();
 });
 els.btnCompare.addEventListener("pointerleave", () => {
   if (!state.comparing) return;
   state.comparing = false;
-  state.dirty = true;
   requestRender();
 });
 
-["faceWidth", "jaw", "cheek", "chin", "forehead", "brushSize", "brushStrength"].forEach((id) => {
+SLIDER_IDS.forEach((id) => {
   els[id].addEventListener("input", () => {
     syncValueLabels();
-    state.dirty = true;
     requestRender();
   });
 });
@@ -519,7 +510,6 @@ document.querySelectorAll(".mode-tab").forEach((tab) => {
     document.querySelectorAll(".mode-tab").forEach((t) => t.classList.remove("active"));
     tab.classList.add("active");
     state.mode = tab.dataset.mode;
-    state.dirty = true;
     requestRender();
   });
 });
@@ -531,15 +521,11 @@ els.viewCanvas.addEventListener("touchstart", onPointerDown, { passive: false })
 window.addEventListener("touchmove", onPointerMove, { passive: false });
 window.addEventListener("touchend", onPointerUp);
 
-// Drag & drop onto viewport
 const viewport = document.getElementById("viewport");
-viewport.addEventListener("dragover", (e) => {
-  e.preventDefault();
-});
+viewport.addEventListener("dragover", (e) => e.preventDefault());
 viewport.addEventListener("drop", (e) => {
   e.preventDefault();
-  const file = e.dataTransfer.files && e.dataTransfer.files[0];
-  readFile(file);
+  readFile(e.dataTransfer.files && e.dataTransfer.files[0]);
 });
 
 syncValueLabels();

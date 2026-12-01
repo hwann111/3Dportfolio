@@ -1,10 +1,10 @@
 /**
- * Mesh-based facial contour warp.
- * Source image is sampled through a displaced grid.
+ * Mesh warp for under-clothing body volume.
+ * Expands silhouette regions outward relative to a torso guide.
  */
 
 const COLS = 48;
-const ROWS = 64;
+const ROWS = 72;
 
 export function createMesh(width, height) {
   const points = [];
@@ -42,18 +42,17 @@ function falloff(dx, dy, rx, ry) {
 }
 
 /**
- * Apply slider-based contour deformations relative to a face guide ellipse.
- * guide: { cx, cy, rx, ry } in image pixels
- * params: 0..100
+ * guide: torso box { cx, cy, hw, hh } center + half width/height
+ * params: 0..100 volume amounts
  */
-export function applyContour(mesh, guide, params) {
+export function applyVolume(mesh, guide, params) {
   resetMesh(mesh);
-  const { cx, cy, rx, ry } = guide;
-  const face = (params.faceWidth || 0) / 100;
-  const jaw = (params.jaw || 0) / 100;
-  const cheek = (params.cheek || 0) / 100;
-  const chin = (params.chin || 0) / 100;
-  const forehead = (params.forehead || 0) / 100;
+  const { cx, cy, hw, hh } = guide;
+  const bust = (params.bust || 0) / 100;
+  const waist = (params.waist || 0) / 100;
+  const hip = (params.hip || 0) / 100;
+  const thigh = (params.thigh || 0) / 100;
+  const overall = (params.overall || 0) / 100;
 
   for (const p of mesh.points) {
     let dx = 0;
@@ -61,41 +60,45 @@ export function applyContour(mesh, guide, params) {
     const relX = p.ox - cx;
     const relY = p.oy - cy;
     const side = Math.sign(relX) || 1;
+    const absX = Math.abs(relX);
 
-    // Face width — pull mid-face cheeks inward
-    if (face > 0) {
-      const w = falloff(relX, relY + ry * 0.05, rx * 1.05, ry * 0.55);
-      dx -= side * face * rx * 0.22 * w;
+    // Normalized body coords: y -1 top .. +1 bottom of torso guide
+    const ny = relY / Math.max(hh, 1);
+
+    // Bust volume — upper torso, outward + slight lift
+    if (bust > 0) {
+      const left = falloff(relX + hw * 0.38, relY + hh * 0.42, hw * 0.55, hh * 0.38);
+      const right = falloff(relX - hw * 0.38, relY + hh * 0.42, hw * 0.55, hh * 0.38);
+      const w = Math.max(left, right);
+      dx += side * bust * hw * 0.42 * w;
+      dy -= bust * hh * 0.06 * w;
     }
 
-    // Jaw / V-line — pull lower outer corners inward & slightly up
-    if (jaw > 0) {
-      const jy = relY - ry * 0.35;
-      const w = falloff(relX, jy, rx * 1.15, ry * 0.55);
-      const lower = Math.max(0, (relY + ry * 0.1) / (ry * 1.1));
-      dx -= side * jaw * rx * 0.28 * w * (0.35 + lower);
-      dy -= jaw * ry * 0.06 * w * lower;
+    // Waist cinch — mid torso inward for hourglass contrast
+    if (waist > 0) {
+      const w = falloff(relX, relY - hh * 0.05, hw * 1.05, hh * 0.28);
+      dx -= side * waist * hw * 0.22 * w;
     }
 
-    // Cheeks — gentle vertical lift + slight inward
-    if (cheek > 0) {
-      const w = falloff(relX, relY + ry * 0.08, rx * 0.95, ry * 0.42);
-      dx -= side * cheek * rx * 0.1 * w;
-      dy -= cheek * ry * 0.08 * w;
+    // Hip volume — lower torso outward
+    if (hip > 0) {
+      const w = falloff(relX, relY - hh * 0.55, hw * 1.15, hh * 0.42);
+      const lower = Math.max(0, Math.min(1, (ny + 0.15) / 0.9));
+      dx += side * hip * hw * 0.4 * w * (0.4 + lower);
+      dy += hip * hh * 0.04 * w * lower;
     }
 
-    // Chin — narrow & lift tip
-    if (chin > 0) {
-      const w = falloff(relX, relY - ry * 0.72, rx * 0.55, ry * 0.38);
-      dx -= side * chin * rx * 0.16 * w;
-      dy -= chin * ry * 0.12 * w;
+    // Thigh volume — below hip line
+    if (thigh > 0) {
+      const w = falloff(relX, relY - hh * 1.05, hw * 0.95, hh * 0.55);
+      dx += side * thigh * hw * 0.28 * w;
     }
 
-    // Forehead — soft compress from top
-    if (forehead > 0) {
-      const w = falloff(relX, relY + ry * 0.7, rx * 0.9, ry * 0.45);
-      dy += forehead * ry * 0.1 * w;
-      dx -= side * forehead * rx * 0.04 * w;
+    // Overall silhouette soft expand across torso
+    if (overall > 0) {
+      const w = falloff(relX, relY, hw * 1.2, hh * 1.15);
+      const edge = Math.min(1, absX / Math.max(hw * 0.35, 1));
+      dx += side * overall * hw * 0.18 * w * edge;
     }
 
     p.x = p.ox + dx;
@@ -103,7 +106,7 @@ export function applyContour(mesh, guide, params) {
   }
 }
 
-/** Freehand brush: push along drag direction or pinch toward center */
+/** Freehand: inflate radially or push along drag */
 export function brushWarp(mesh, x0, y0, x1, y1, radius, strength, mode) {
   const mx = (x0 + x1) / 2;
   const my = (y0 + y1) / 2;
@@ -115,15 +118,18 @@ export function brushWarp(mesh, x0, y0, x1, y1, radius, strength, mode) {
     const dx = p.x - mx;
     const dy = p.y - my;
     const dist = Math.hypot(dx, dy);
-    if (dist > radius || dist < 0.001) continue;
+    if (dist > radius) continue;
     const w = (1 - dist / radius) ** 2;
 
-    if (mode === "push") {
+    if (mode === "inflate") {
+      if (dist < 0.5) continue;
+      const nx = dx / dist;
+      const ny = dy / dist;
+      p.x += nx * amount * radius * 0.22 * w;
+      p.y += ny * amount * radius * 0.22 * w;
+    } else if (mode === "push") {
       p.x += vx * amount * w;
       p.y += vy * amount * w;
-    } else if (mode === "pinch") {
-      p.x -= dx * amount * 0.35 * w;
-      p.y -= dy * amount * 0.35 * w;
     }
   }
 }
@@ -156,7 +162,6 @@ function sampleBilinear(src, sw, sh, x, y) {
   ];
 }
 
-/** Destination-grid sampling through displaced mesh */
 export function renderWarpFast(sourceData, mesh, outCtx) {
   const { width, height, cols, rows, points } = mesh;
   const out = outCtx.createImageData(width, height);
@@ -196,7 +201,6 @@ export function renderWarpFast(sourceData, mesh, outCtx) {
         (1 - fc) * fr * p01.y +
         fc * fr * p11.y;
 
-      // displacement from original grid position
       const ox =
         (1 - fc) * (1 - fr) * p00.ox +
         fc * (1 - fr) * p10.ox +
@@ -208,9 +212,7 @@ export function renderWarpFast(sourceData, mesh, outCtx) {
         (1 - fc) * fr * p01.oy +
         fc * fr * p11.oy;
 
-      const sampleX = x - (mx - ox);
-      const sampleY = y - (my - oy);
-      const [sr, sg, sb, sa] = sampleBilinear(src, sw, sh, sampleX, sampleY);
+      const [sr, sg, sb, sa] = sampleBilinear(src, sw, sh, x - (mx - ox), y - (my - oy));
       const di = (y * width + x) * 4;
       dst[di] = sr;
       dst[di + 1] = sg;
